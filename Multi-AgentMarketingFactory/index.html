@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI电商内容工厂</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-10">
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow">
+        <h1 class="text-2xl font-bold mb-6">全渠道营销 Agent 任务创建</h1>
+        <input id="pName" class="w-full border p-2 mb-4" placeholder="产品名称">
+        <textarea id="pFeatures" class="w-full border p-2 mb-4" placeholder="核心卖点（如：长续航、真皮、平替）"></textarea>
+        <input id="pAudience" class="w-full border p-2 mb-4" placeholder="目标人群（如：大学生、精致宝妈）">
+        <button onclick="runAgent()" id="btn" class="bg-blue-600 text-white px-6 py-2 rounded">启动 Agent 生产</button>
+        
+        <div id="result" class="mt-8 space-y-4 hidden">
+            <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400">
+                <h3 class="font-bold">1. 导演策略：</h3><p id="resStrategy"></p>
+            </div>
+            <div class="p-4 bg-red-50 border-l-4 border-red-400">
+                <h3 class="font-bold">2. 小红书爆文：</h3><p id="resXHS"></p>
+            </div>
+            <div class="p-4 bg-green-50 border-l-4 border-green-400">
+                <h3 class="font-bold">3. 抖音脚本：</h3><p id="resTikTok"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function runAgent() {
+            const btn = document.getElementById('btn');
+            btn.innerText = "Agent 正在思考并协作...";
+            const res = await fetch('http://localhost:8000/generate_task', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    product_name: document.getElementById('pName').value,
+                    features: document.getElementById('pFeatures').value,
+                    target_audience: document.getElementById('pAudience').value
+                })
+            });
+            const json = await res.json();
+            const data = json.data;
+            
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('resStrategy').innerText = data.strategy;
+            document.getElementById('resXHS').innerText = data.xhs_content;
+            document.getElementById('resTikTok').innerText = data.tiktok_script;
+            btn.innerText = "生产完成";
+        }
+    </script>
+</body>
+</html>
